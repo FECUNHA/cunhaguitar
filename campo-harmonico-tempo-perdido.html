@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Pílula de Campo Harmônico — Tempo Perdido</title>
+<meta name="description" content="Jogo grátis: monte o loop de Tempo Perdido grau a grau e entenda o campo harmônico de Sol maior.">
+<link rel="canonical" href="https://fecunha.github.io/cunhaguitar/campo-harmonico-tempo-perdido.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0b09; --panel:#171310; --panel2:#1f1913; --line:#33291d; --line2:#4a3a26;
+    --ink:#f6efe3; --muted:#b8a98f; --faint:#8a7c64;
+    --amber:#ffb224; --amber-ink:#1a1206; --amber-soft:#2a1e0c;
+    --ok:#5fd08a; --ok-bg:#12241a; --bad:#ff7a6b; --bad-bg:#2a1613;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Barlow",system-ui,sans-serif; font-size:17px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px 64px}
+
+  /* ---------- hero ---------- */
+  header{position:relative;padding:44px 0 8px;overflow:hidden}
+  .strings{position:absolute;inset:0;pointer-events:none;opacity:.5}
+  .strings i{display:block;height:1px;background:var(--line);margin-top:26px}
+  .strings i:nth-child(2){background:var(--line2)}
+  .seal{
+    position:relative;display:inline-flex;align-items:center;gap:9px;
+    border:1px solid var(--amber);color:var(--amber);border-radius:999px;
+    padding:7px 16px 7px 12px;font-weight:700;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;
+    background:var(--amber-soft);
+  }
+  .seal .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+  h1{
+    position:relative;font-family:"Barlow Condensed",sans-serif;font-weight:700;
+    font-size:clamp(52px,13vw,92px);line-height:.95;letter-spacing:.01em;
+    text-transform:uppercase;margin:22px 0 6px;
+  }
+  h1 .amber{color:var(--amber)}
+  .lede{position:relative;font-size:19px;color:var(--muted);max-width:34em;margin:10px 0 0}
+  .lede strong{color:var(--ink)}
+  .songline{
+    position:relative;display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;
+    font-size:15px;color:var(--muted);
+  }
+  .songline b{color:var(--ink);font-weight:600}
+  .songline .k{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+
+  /* ---------- sections ---------- */
+  section{margin-top:44px}
+  h2{
+    font-family:"Barlow Condensed",sans-serif;font-weight:600;text-transform:uppercase;
+    font-size:30px;letter-spacing:.03em;margin:0 0 6px;
+  }
+  h2 .n{color:var(--amber);font-family:"IBM Plex Mono",monospace;font-size:17px;vertical-align:6px;margin-right:10px}
+  .sub{color:var(--muted);margin:0 0 18px;max-width:38em}
+  .sub strong{color:var(--ink)}
+  .scale{display:flex;flex-wrap:wrap;gap:8px}
+  .note{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:17px;
+    border:1px solid var(--line2);border-radius:10px;padding:10px 0;width:52px;text-align:center;background:var(--panel);
+  }
+  .note.sharp{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+  .note small{display:block;font-size:10.5px;font-weight:500;color:var(--faint);letter-spacing:.08em;margin-top:2px}
+  .note.sharp small{color:var(--amber)}
+
+  /* ---------- exercise ---------- */
+  .stage{
+    background:var(--panel);border:1px solid var(--line2);border-radius:20px;
+    padding:22px 20px 24px;margin-top:6px;
+  }
+  .stage-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .step-label{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+  .score{font-size:14px;color:var(--faint)}
+  .score b{color:var(--muted)}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px}
+  .slot{
+    border:1.5px dashed var(--line2);border-radius:14px;min-height:92px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:10px 4px;text-align:center;transition:border-color .25s,background .25s;
+  }
+  .slot .pos{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+  .slot .chord{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:34px;line-height:1;color:var(--faint)}
+  .slot .deg{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--faint)}
+  .slot.current{border-color:var(--amber);border-style:solid;background:var(--amber-soft)}
+  .slot.current .chord{color:var(--amber)}
+  .slot.filled{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+  .slot.filled .chord{color:var(--ink)}
+  .slot.filled .deg{color:var(--ok)}
+  .arrows{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;color:var(--faint);font-size:13px;text-align:center;margin-bottom:14px}
+  .question{font-size:19px;margin:8px 0 4px}
+  .question .deg-big{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--amber);font-size:20px}
+  .hint{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px}
+  .opt{
+    appearance:none;border:1.5px solid var(--line2);background:var(--panel2);color:var(--ink);
+    border-radius:14px;min-height:72px;padding:10px 4px;cursor:pointer;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    transition:border-color .15s,background .15s,transform .1s;
+  }
+  .opt .name{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1}
+  .opt .kind{font-size:12px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+  .opt:hover:not(:disabled){border-color:var(--amber)}
+  .opt:active:not(:disabled){transform:scale(.97)}
+  .opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .opt.used{opacity:.38;cursor:default}
+  .opt.used .kind{color:var(--ok)}
+  .opt.wrong-flash{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}
+  .opt.right-flash{border-color:var(--ok);background:var(--ok-bg)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .feedback{
+    display:none;margin-top:18px;border-radius:14px;padding:16px 18px;font-size:16.5px;
+  }
+  .feedback.show{display:block}
+  .feedback.bad{background:var(--bad-bg);border:1px solid #5c2b23}
+  .feedback.good{background:var(--ok-bg);border:1px solid #26513a}
+  .feedback .verdict{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:23px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px}
+  .feedback.bad .verdict{color:var(--bad)}
+  .feedback.good .verdict{color:var(--ok)}
+  .feedback p{margin:0;color:var(--ink)}
+  .feedback .role{color:var(--muted)}
+  .btn{
+    appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:16.5px;
+    background:var(--amber);color:var(--amber-ink);border-radius:12px;
+    padding:14px 26px;min-height:52px;margin-top:16px;
+  }
+  .btn:hover{background:#ffc14d}
+  .btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .btn.ghost{background:transparent;color:var(--amber);border:1.5px solid var(--line2)}
+  .btn.ghost:hover{border-color:var(--amber)}
+  .stage-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .stage-actions .btn{margin-top:0}
+
+  /* ---------- reveal ---------- */
+  #reveal{display:none}
+  #reveal.show{display:block}
+  .loop-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 8px}
+  .loop-card{
+    background:var(--panel);border:1px solid var(--line2);border-radius:16px;
+    padding:16px 8px 14px;text-align:center;
+  }
+  .loop-card .chord{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:36px;line-height:1}
+  .loop-card .deg{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--amber);margin:4px 0 10px}
+  .loop-card svg{display:block;margin:0 auto}
+  .loop-card .role{font-size:14.5px;color:var(--muted);margin-top:10px;line-height:1.4}
+  .formula{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:18px 0 6px;
+  }
+  .fcell{
+    border:1px solid var(--line);border-radius:12px;padding:12px 2px 10px;text-align:center;background:var(--panel);
+  }
+  .fcell .deg{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px;color:var(--muted)}
+  .fcell .chord{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:26px;line-height:1.1}
+  .fcell.used{border-color:var(--amber);background:var(--amber-soft)}
+  .fcell.used .deg{color:var(--amber)}
+  .fcell .tag{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-top:3px;min-height:13px}
+  .legend{color:var(--muted);font-size:15.5px;margin:10px 0 0}
+  .legend b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
+
+  /* ---------- cta ---------- */
+  .cta{
+    margin-top:48px;border:1px solid var(--line2);border-radius:20px;padding:26px 22px;background:var(--panel);
+  }
+  .cta h2{margin-bottom:4px}
+  .cta p{color:var(--muted);margin:0 0 18px;max-width:36em}
+  .cta-links{display:flex;flex-wrap:wrap;gap:10px}
+  .cta a{
+    display:inline-flex;align-items:center;min-height:52px;padding:12px 22px;border-radius:12px;
+    font-weight:700;font-size:16px;text-decoration:none;
+  }
+  .cta a.primary{background:var(--amber);color:var(--amber-ink)}
+  .cta a.secondary{border:1.5px solid var(--line2);color:var(--ink)}
+  .cta a.secondary:hover{border-color:var(--amber)}
+  footer a{color:var(--muted)}
+  footer{margin-top:36px;color:var(--faint);font-size:14px;text-align:center}
+
+  @media (max-width:560px){
+    .loop-cards{grid-template-columns:repeat(2,1fr)}
+    .formula{grid-template-columns:repeat(4,1fr)}
+    .slot{min-height:84px}
+    .slot .chord{font-size:28px}
+    .stage{padding:18px 14px 20px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .opt.wrong-flash{animation:none}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="strings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span class="seal"><span class="dot"></span>Pílula do conhecimento</span>
+    <h1>Campo<br><span class="amber">Harmônico</span></h1>
+    <p class="lede"><strong>Tempo Perdido</strong>, da Legião Urbana, gira em quatro acordes — e os quatro são da mesma família. Monte o loop grau a grau e descubra por quê.</p>
+    <div class="songline">
+      <div><span class="k">Música</span><b>Tempo Perdido</b> · Legião Urbana</div>
+      <div><span class="k">Tom</span><b>Mi menor</b> (Em)</div>
+      <div><span class="k">Relativo maior</span><b>Sol maior</b> (G)</div>
+      <div><span class="k">Armadura</span><b>1 sustenido</b> · F#</div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-tom">
+    <h2 id="h-tom"><span class="n">01</span>O tom da música</h2>
+    <p class="sub">Mi menor é o <strong>relativo de Sol maior</strong>: mesma armadura, um sustenido. Os quatro acordes do loop nascem das notas da escala de Sol maior — esse conjunto de acordes é o <strong>campo harmônico</strong>.</p>
+    <div class="scale" aria-label="Escala de Sol maior: Sol, Lá, Si, Dó, Ré, Mi, Fá sustenido">
+      <div class="note">G<small>Sol</small></div>
+      <div class="note">A<small>Lá</small></div>
+      <div class="note">B<small>Si</small></div>
+      <div class="note">C<small>Dó</small></div>
+      <div class="note">D<small>Ré</small></div>
+      <div class="note">E<small>Mi</small></div>
+      <div class="note sharp">F#<small>Fá sust.</small></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-jogo">
+    <h2 id="h-jogo"><span class="n">02</span>Monte o loop</h2>
+    <p class="sub">Abaixo estão os <strong>sete acordes do campo de Sol maior</strong>, embaralhados. Escolha o acorde de cada grau do loop — o som toca a cada escolha. Errou, sem problema: a explicação vem na hora.</p>
+
+    <div class="stage">
+      <div class="stage-top">
+        <span class="step-label" id="stepLabel">Passo 1 de 4</span>
+        <span class="score" id="score">Tentativas: <b>0</b></span>
+      </div>
+
+      <p style="margin:16px 0 0;font-size:13.5px;color:var(--faint)">Graus em Mi menor · em Sol maior — <span style="white-space:nowrap">MAIÚSCULA = acorde maior</span>, <span style="white-space:nowrap">minúscula = menor</span></p>
+      <div class="slots" id="slots" aria-label="Loop em construção" style="margin-top:8px"></div>
+      <div class="arrows" aria-hidden="true"><span>abre</span><span>→</span><span>→</span><span>volta pra casa</span></div>
+
+      <div id="quiz">
+        <p class="question" id="question"></p>
+        <p class="hint" id="hint"></p>
+        <div class="options" id="options"></div>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+
+      <div class="stage-actions">
+        <button class="btn ghost" id="restartBtn" type="button">↺ Embaralhar e recomeçar</button>
+        <button class="btn ghost" id="listenBtn" type="button" hidden>▶ Ouvir o loop completo</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="reveal" aria-labelledby="h-formula">
+    <h2 id="h-formula"><span class="n">03</span>Loop montado — e a fórmula</h2>
+    <p class="sub" id="revealIntro"></p>
+    <div class="loop-cards" id="loopCards"></div>
+    <p class="sub" style="margin-top:26px">Todo tom maior gera o campo pela <strong>mesma fórmula de graus</strong>. Em Sol maior ela vira isto — os quatro acordes de Tempo Perdido estão destacados:</p>
+    <div class="formula" id="formula"></div>
+    <p class="legend"><b>I IV V</b> = acordes maiores (maiúsculas) · <b>ii iii vi</b> = menores (minúsculas) · <b>vii°</b> = diminuto. Mudou o tom, a fórmula continua a mesma — só mudam os nomes dos acordes.</p>
+    <p class="legend">Detalhe da música: o campo gera <b>Am</b> no grau ii, e a Legião toca <b>Am7</b> — a sétima (a nota Sol) entra de carona e aprofunda a melancolia, sem sair da família.</p>
+  <div class="cta">
+    <h2>Quer ir além da pílula?</h2>
+    <p>Baixe os ebooks gratuitos do Cunha Guitar Play e acompanhe as aulas completas no YouTube — solo e riff nota por nota, com técnica e história.</p>
+    <div class="cta-links">
+      <a class="primary" href="https://fecunha.github.io/cunhaguitar" target="_blank" rel="noopener">Ebooks gratuitos</a>
+      <a class="secondary" href="https://www.youtube.com/channel/UCXY8dM0AaGb4xk3sBxmS3nA" target="_blank" rel="noopener">CUNHA GUITAR PLAY no YouTube</a>
+      <a class="secondary" href="https://www.instagram.com/cunhaguitarplay" target="_blank" rel="noopener">@cunhaguitarplay no Instagram</a>
+    </div>
+  </div>
+  </section>
+
+
+  <footer>Cunha Guitar Play · Pílula do conhecimento — Campo Harmônico<br><a href="./">Ebooks grátis</a> · <a href="https://www.instagram.com/cunhaguitarplay" target="_blank" rel="noopener">Instagram</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Campo harmônico de Sol maior. midi = notas do acorde (forma aberta comum). */
+  var FIELD = [
+    {name:"G",   kind:"maior",   degG:"I",    midi:[43,47,50,55,59,67]},
+    {name:"Am7", kind:"menor 7", degG:"ii",   midi:[45,52,55,60,64], fieldName:"Am"},
+    {name:"Bm",  kind:"menor",   degG:"iii",  midi:[47,54,59,62,66]},
+    {name:"C",   kind:"maior",   degG:"IV",   midi:[48,52,55,60,64]},
+    {name:"D",   kind:"maior",   degG:"V",    midi:[50,57,62,66]},
+    {name:"Em",  kind:"menor",   degG:"vi",   midi:[40,47,52,55,59,64]},
+    {name:"F#°", kind:"diminuto",degG:"vii°", midi:[42,45,48,54]}
+  ];
+  var byName = {};
+  FIELD.forEach(function(c){ byName[c.name]=c; });
+
+  /* O loop de Tempo Perdido, grau a grau. */
+  var STEPS = [
+    { chord:"C",   degEm:"VI", degG:"IV",
+      hint:"O loop abre respirando: um acorde maior, luminoso, antes de cair na melancolia.",
+      role:"O C respira. É o VI em Mi menor (IV em Sol maior) — abre o loop com luz, longe de casa, e prepara a queda.",
+      frets:[null,3,2,0,1,0], base:1 },
+    { chord:"Am7", degEm:"iv", degG:"ii",
+      hint:"Agora a melancolia entra: acorde menor, com uma sétima de carona.",
+      role:"O Am7 melancoliza. É o iv em Mi menor (ii em Sol maior). O campo gera Am; a sétima (Sol) aprofunda a tristeza sem sair da família.",
+      frets:[null,0,2,0,1,0], base:1 },
+    { chord:"Bm",  degEm:"v",  degG:"iii",
+      hint:"A tensão sobe: acorde menor que empurra o loop de volta para casa.",
+      role:"O Bm tensiona. É o v em Mi menor (iii em Sol maior) — o degrau que pede resolução e aponta para o Em.",
+      frets:[null,2,4,4,3,2], base:2 },
+    { chord:"Em",  degEm:"i",  degG:"vi",
+      hint:"Fecha o ciclo: o acorde do próprio tom da música.",
+      role:"O Em é a casa. É o i em Mi menor (vi em Sol maior) — o tom da música. Chegou nele, o loop recomeça.",
+      frets:[0,2,2,0,0,0], base:1 }
+  ];
+
+  var step = 0, tries = 0, firstTryHits = 0, missedThisStep = false, locked = false;
+  var used = {};
+
+  var slotsEl = document.getElementById("slots");
+  var optionsEl = document.getElementById("options");
+  var questionEl = document.getElementById("question");
+  var hintEl = document.getElementById("hint");
+  var feedbackEl = document.getElementById("feedback");
+  var stepLabel = document.getElementById("stepLabel");
+  var scoreEl = document.getElementById("score");
+  var quizEl = document.getElementById("quiz");
+  var listenBtn = document.getElementById("listenBtn");
+
+  /* ---------- som: cordas dedilhadas via WebAudio ---------- */
+  var audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function pluck(freq, when, dur, vol){
+    var t = when;
+    var osc = audioCtx.createOscillator();
+    osc.type = "triangle"; osc.frequency.value = freq;
+    var osc2 = audioCtx.createOscillator();
+    osc2.type = "sawtooth"; osc2.frequency.value = freq;
+    var g2 = audioCtx.createGain(); g2.gain.value = 0.18;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.setValueAtTime(2600, t);
+    filter.frequency.exponentialRampToValueAtTime(700, t + dur);
+    var gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(filter); osc2.connect(g2); g2.connect(filter);
+    filter.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc2.start(t); osc.stop(t + dur + 0.05); osc2.stop(t + dur + 0.05);
+  }
+  function strum(chord, delay){
+    if(!ensureAudio()) return;
+    var start = audioCtx.currentTime + (delay || 0);
+    chord.midi.forEach(function(m, i){
+      var freq = 440 * Math.pow(2, (m - 69) / 12);
+      pluck(freq, start + i * 0.055, 1.9, 0.16);
+    });
+  }
+
+  function errorSound(){
+    if(!ensureAudio()) return;
+    var t=audioCtx.currentTime;
+    [0,0.16].forEach(function(d){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="square"; o.frequency.value=160;
+      g.gain.setValueAtTime(0.12,t+d); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.14);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t+d); o.stop(t+d+0.15);
+    });
+  }
+  /* ---------- render ---------- */
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function renderSlots(){
+    slotsEl.innerHTML = "";
+    STEPS.forEach(function(s, i){
+      var d = document.createElement("div");
+      var state = i < step ? "filled" : (i === step && step < STEPS.length ? "current" : "");
+      d.className = "slot " + state;
+      var chordTxt = i < step ? s.chord : "?";
+      var degTxt = s.degEm + " · " + s.degG;
+      d.innerHTML = '<span class="pos">' + (i + 1) + 'º acorde</span>' +
+                    '<span class="chord">' + chordTxt + '</span>' +
+                    '<span class="deg">' + degTxt + '</span>';
+      slotsEl.appendChild(d);
+    });
+  }
+
+  function renderOptions(order){
+    optionsEl.innerHTML = "";
+    order.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt" + (used[c.name] ? " used" : "");
+      b.disabled = !!used[c.name];
+      b.dataset.chord = c.name;
+      b.setAttribute("aria-label", "Acorde " + c.name + ", " + c.kind);
+      b.innerHTML = '<span class="name">' + c.name + '</span><span class="kind">' +
+                    (used[c.name] ? "✓ no loop" : c.kind) + '</span>';
+      b.addEventListener("click", function(){ pick(c, b); });
+      optionsEl.appendChild(b);
+    });
+  }
+
+  function renderStep(){
+    var s = STEPS[step];
+    stepLabel.textContent = "Passo " + (step + 1) + " de 4";
+    questionEl.innerHTML = 'Qual acorde é o grau <span class="deg-big">' + s.degEm +
+      '</span> em Mi menor <span style="color:var(--faint)">(</span><span class="deg-big">' + s.degG +
+      '</span> <span style="color:var(--faint)">em Sol maior)?</span>';
+    hintEl.textContent = s.hint;
+    renderSlots();
+  }
+
+  function updateScore(){
+    scoreEl.innerHTML = "Tentativas: <b>" + tries + "</b>";
+  }
+
+  function showFeedback(good, verdict, html){
+    feedbackEl.className = "feedback show " + (good ? "good" : "bad");
+    feedbackEl.innerHTML = '<p class="verdict">' + verdict + '</p>' + html;
+  }
+  function hideFeedback(){
+    feedbackEl.className = "feedback";
+    feedbackEl.innerHTML = "";
+  }
+
+  function advance(){
+    locked=false; missedThisStep=false; hideFeedback(); renderStep(); renderOptions(shuffle(FIELD));
+  }
+  function pick(chord, btn){
+    if(step >= STEPS.length) return;
+    if(locked){ showFeedback(true, "Acertou — agora avance", "<p>Clique em <strong>Próximo grau →</strong> antes de tentar outro acorde.</p><button class=\"btn\" type=\"button\" id=\"nextBtn\">Próximo grau →</button>"); document.getElementById("nextBtn").addEventListener("click", advance); return; }
+    var s = STEPS[step];
+    tries++; updateScore();
+    if(chord.name !== s.chord){
+      errorSound();
+      missedThisStep = true;
+      btn.classList.remove("wrong-flash");
+      void btn.offsetWidth;
+      btn.classList.add("wrong-flash");
+      var fname = chord.fieldName || chord.name;
+      showFeedback(false, "Ainda não — esse é o " + chord.name,
+        "<p>O <strong>" + fname + "</strong> é o grau <strong>" + chord.degG +
+        "</strong> do campo de Sol maior: faz parte da família, mas não é o grau <strong>" +
+        s.degG + "</strong> que o loop pede agora. " +
+        (chord.degG === "I" ? "Ele é o centro de Sol maior — e Tempo Perdido nunca pousa nele; a casa aqui é o relativo menor." :
+         chord.degG === "V" ? "Ele quer resolver em Sol maior — tensão demais para este ponto do loop." :
+         chord.degG === "vii°" ? "O diminuto é o acorde mais instável do campo; a Legião deixa ele de fora." :
+         "Tenta o próximo.") +
+        "</p>");
+      return;
+    }
+
+    /* acerto */
+    strum(chord);
+    locked = true;
+    if(!missedThisStep) firstTryHits++;
+    used[chord.name] = true;
+    btn.classList.add("right-flash");
+    step++;
+    renderSlots();
+
+    var last = step >= STEPS.length;
+    showFeedback(true, last ? "É isso — loop fechado!" : "Isso! " + chord.name + " no lugar",
+      '<p class="role">' + s.role + "</p>" +
+      (last ? "" : '<button class="btn" type="button" id="nextBtn">Próximo grau →</button>'));
+
+    if(last){
+      finish();
+    } else {
+      var nb = document.getElementById("nextBtn");
+      nb.addEventListener("click", advance);
+      nb.focus({preventScroll:true});
+    }
+  }
+
+  /* ---------- diagrama de acorde (SVG) ---------- */
+  function chordDiagram(frets, base){
+    var W = 72, H = 86, x0 = 10, y0 = 16, dx = 10.4, dy = 15, rows = 4;
+    var out = ['<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagrama do acorde">'];
+    if(base > 1){
+      out.push('<text x="0" y="' + (y0 + 4) + '" font-size="10" fill="#8a7c64" font-family="IBM Plex Mono,monospace">' + base + 'ª</text>');
+    }
+    for(var r = 0; r <= rows; r++){
+      var y = y0 + r * dy;
+      var w = (r === 0 && base === 1) ? 3.5 : 1;
+      out.push('<line x1="' + x0 + '" y1="' + y + '" x2="' + (x0 + 5 * dx) + '" y2="' + y + '" stroke="#4a3a26" stroke-width="' + w + '"/>');
+    }
+    for(var cix = 0; cix < 6; cix++){
+      var x = x0 + cix * dx;
+      out.push('<line x1="' + x + '" y1="' + y0 + '" x2="' + x + '" y2="' + (y0 + rows * dy) + '" stroke="#4a3a26" stroke-width="1"/>');
+      var f = frets[cix];
+      if(f === null){
+        out.push('<text x="' + x + '" y="' + (y0 - 5) + '" font-size="10" fill="#8a7c64" text-anchor="middle">×</text>');
+      } else if(f === 0){
+        out.push('<circle cx="' + x + '" cy="' + (y0 - 8) + '" r="3.2" fill="none" stroke="#b8a98f" stroke-width="1.2"/>');
+      } else {
+        var cy = y0 + (f - base) * dy + dy / 2;
+        out.push('<circle cx="' + x + '" cy="' + cy + '" r="4.6" fill="#ffb224"/>');
+      }
+    }
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  function finish(){
+    stepLabel.textContent = "Loop completo";
+    quizEl.style.display = "none";
+    listenBtn.hidden = false;
+
+    var intro = document.getElementById("revealIntro");
+    intro.innerHTML = "Você montou <strong>C – Am7 – Bm – Em</strong>: em Mi menor, <strong>VI – iv – v – i</strong>; " +
+      "em Sol maior, <strong>IV – ii – iii – vi</strong>. " +
+      (firstTryHits === 4 ? "E de primeira nos quatro graus — ouvido e teoria alinhados." :
+       "Acertos de primeira: <strong>" + firstTryHits + " de 4</strong>, em " + tries + " tentativas.") +
+      " Toque cada acorde abaixo para ouvir de novo.";
+
+    var cards = document.getElementById("loopCards");
+    cards.innerHTML = "";
+    STEPS.forEach(function(s){
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "loop-card";
+      d.style.cssText = "font-family:inherit;color:inherit;cursor:pointer;width:100%";
+      d.setAttribute("aria-label", "Ouvir acorde " + s.chord);
+      var roleShort = { "C":"respira", "Am7":"melancoliza", "Bm":"tensiona", "Em":"é a casa" }[s.chord];
+      d.innerHTML = '<div class="chord">' + s.chord + '</div>' +
+        '<div class="deg">' + s.degEm + ' em Em · ' + s.degG + ' em G</div>' +
+        chordDiagram(s.frets, s.base) +
+        '<div class="role">' + roleShort + '</div>';
+      d.addEventListener("click", function(){ strum(byName[s.chord]); });
+      cards.appendChild(d);
+    });
+
+    var usedDeg = { "IV":1, "ii":1, "iii":1, "vi":1 };
+    var formula = document.getElementById("formula");
+    formula.innerHTML = "";
+    FIELD.forEach(function(c){
+      var d = document.createElement("div");
+      d.className = "fcell" + (usedDeg[c.degG] ? " used" : "");
+      d.innerHTML = '<div class="deg">' + c.degG + '</div>' +
+        '<div class="chord">' + (c.fieldName || c.name) + '</div>' +
+        '<span class="tag">' + (usedDeg[c.degG] ? "no loop" : "") + '</span>';
+      formula.appendChild(d);
+    });
+
+    var reveal = document.getElementById("reveal");
+    reveal.classList.add("show");
+    setTimeout(function(){
+      reveal.scrollIntoView({behavior:"smooth", block:"start"});
+    }, 650);
+  }
+
+  function restart(){
+    step = 0; tries = 0; firstTryHits = 0; missedThisStep = false; locked = false;
+    used = {};
+    quizEl.style.display = "";
+    listenBtn.hidden = true;
+    document.getElementById("reveal").classList.remove("show");
+    hideFeedback(); updateScore();
+    renderStep();
+    renderOptions(shuffle(FIELD));
+  }
+
+  document.getElementById("restartBtn").addEventListener("click", restart);
+  listenBtn.addEventListener("click", function(){
+    STEPS.forEach(function(s, i){ strum(byName[s.chord], i * 1.15); });
+  });
+
+  restart();
+})();
+</script>
+</body>
+</html>

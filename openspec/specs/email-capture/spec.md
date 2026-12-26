@@ -51,3 +51,18 @@ O sistema SHALL informar o visitante quando o envio falhar, mantendo o que foi d
 #### Scenario: Endpoint indisponível
 - **WHEN** a requisição falha ou demora mais de 10 segundos
 - **THEN** a página mostra "Não foi possível enviar, tente de novo" e os campos continuam preenchidos
+
+### Requirement: Captura antes do PDF
+Ao clicar num ebook, a página SHALL pedir o e-mail numa janela antes de abrir o PDF, com opção de abrir sem se inscrever, e SHALL lembrar no navegador quem já se inscreveu.
+
+#### Scenario: Primeiro acesso
+- **WHEN** um visitante não inscrito clica num ebook e envia um e-mail válido com consentimento
+- **THEN** a inscrição é gravada com a origem `#pdf=<id>` e o botão "Abrir PDF" aparece
+
+#### Scenario: Visitante já inscrito
+- **WHEN** quem já se inscreveu neste navegador clica num ebook
+- **THEN** o PDF abre direto
+
+#### Scenario: Sem inscrição
+- **WHEN** o visitante escolhe "Abrir sem me inscrever"
+- **THEN** o PDF abre e nada é gravado

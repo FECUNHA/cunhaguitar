@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fecunha.github.io/cunhaguitar/sitemap.xml
